@@ -59,8 +59,7 @@ void filt_by_firstlet(student** filt, char letter);             // фильтр по пер
 void filt_by_age(student** filt);                                // фильтр по возрасту (совершеннолетие)
 void filt_by_kurs(student** filt, int cur_kurs);                // фильтр по курсу
 void filt_by_spec(student** filt, char* spec);                  // фильтр по специальности
-void filt_by_Minsk(student** filt);                              // фильтр по Минску (тип адреса 1)
-void filt_by_obl_centr(student** filt);                          // фильтр по областным центрам (тип 2)
-void filt_by_obl(student** filt);                                // фильтр по областям (тип адреса 3)
-void filt_by_village(student** filt);                            // фильтр по деревням (тип адреса 4)
+void filt_by_address_type(student** filt, int type);             // фильтр по месту проживания
 void clear_filt(student** filt, int amount, student* ptr);      // очистка фильтра (восстановление списка)
+void if_filt_free(student** filt);                               // если нет подходящих студентов
+void input_stud_info(student* ptr, int i);                       // ввод общей информации о студенте

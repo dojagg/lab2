@@ -3,7 +3,8 @@
 #define MAX 15                                                   // максимальное кол-во символов в названии
 #include "header.h"
 #include <locale.h>
-
+#define AGE 18                                                   // совершеннолетие
+#include <string.h>
 
 int main()
 {
@@ -26,7 +27,6 @@ int main()
 		{
 			sort_var();                                           // вывод меню сортировки
 			choose_sort(filt, num, ptr);                         // выбор и применение фильтра
-			output(filt);                                         // вывод отфильтрованных данных
 
 			printf("\n\nХотите остаться в фильрах? (y/Y): ");   // запрос на продолжение фильтрации
 			rewind(stdin);                                        // очистка буфера ввода
