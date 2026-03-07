@@ -5,10 +5,18 @@
 #include <locale.h>
 #define AGE 18                                                   // совершеннолетие
 #include <string.h>
-#define MINSK 1
-#define OBL_CENTR 2
-#define OBL 3
-#define VILLAGE 4
+#define MINSK 1                                                  // константа для типа адреса "Минск"
+#define OBL_CENTR 2                                              // константа для типа адреса "областной центр"
+#define OBL 3                                                    // константа для типа адреса "область"
+#define VILLAGE 4                                                // константа для типа адреса "деревня"
+#define MIN_ADDRESS 1                                            // минимальный тип адреса
+#define MAX_ADDRESS 4                                            // максимальный тип адреса
+#define MIN_AGE 16                                               // минимальный возраст студента
+#define MAX_AGE 50                                               // максимальный возраст студента
+#define MIN_KURS 1                                               // минимальный курс
+#define MAX_KURS 5                                               // максимальный курс
+#define MIN_VAR 1                                                // минимальный вариант меню
+#define MAX_VAR 9                                                // максимальный вариант меню
 
 void input(int* num, student* ptr)                               // функция ввода данных о студентах
 {
@@ -17,7 +25,7 @@ void input(int* num, student* ptr)                               // функция ввод
 
 	for (int i = 0; i < *num; i++)                               // цикл по всем студентам
 	{
-		input_stud_info(ptr, i);
+		input_stud_info(ptr, i);                                 // ввод основной информации о студенте
 
 		printf("\nВведите данные о месте проживания студента: ");
 		printf("\n1) Минск, ул. ..., д. ..., кв. ...;");
@@ -26,181 +34,88 @@ void input(int* num, student* ptr)                               // функция ввод
 		printf("\n4) область ..., район ..., деревня ..., дом ...");
 
 		printf("\nВыберите один из предложенных вариантов - ");
-		scanf_s("%d", &ptr[i].address_type);                        // выбор типа адреса
-		while (ptr[i].address_type < 1 || ptr[i].address_type > 4)  // проверка диапазона
-		{
-			printf("Ошибка! Введите число от 1 до 4: ");
-			rewind(stdin);
-			scanf_s("%d", &ptr[i].address_type);
-		}
+		scanf_s("%d", &ptr[i].address_type);                     // выбор типа адреса
+		check_diap(&ptr[i].address_type, MIN_ADDRESS, MAX_ADDRESS); // проверка диапазона
+
 		switch (ptr[i].address_type)                             // обработка разных типов адреса
 		{
 		case 1:                                                  // Минск, улица, дом, квартира
 			printf("Введите название улицы - ");
 			scanf_s("%s", ptr[i].addr.a.street, MAX + 1);
-			while (strlen(ptr[i].addr.a.street) == 0)            // проверка на пустую строку
-			{
-				printf("Ошибка! Название улицы не может быть пустым. Введите название улицы: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.a.street, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.a.street);           // проверка на пустую строку
 
 			printf("Введите номер дома - ");
 			scanf_s("%s", ptr[i].addr.a.house, MAX + 1);
-			while (strlen(ptr[i].addr.a.house) == 0)              // проверка на пустую строку
-			{
-				printf("Ошибка! Номер дома не может быть пустым. Введите номер дома: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.a.house, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.a.house);            // проверка на пустую строку
 
 			printf("Введите номер квартиры - ");
-			scanf_s("%d", &ptr[i].addr.a.apartment);
-			while (ptr[i].addr.a.apartment <= 0)                   // проверка на положительное число
-			{
-				printf("Ошибка! Введите положительный номер квартиры: ");
-				rewind(stdin);
-				scanf_s("%d", &ptr[i].addr.a.apartment);
-			}
+			check_num(&ptr[i].addr.a.apartment);                 // ввод и проверка номера квартиры
 			ptr[i].output_value = &output1;                      // присваивание функции вывода для типа 1
 			break;
 
 		case 2:                                                  // область, город, улица, дом, квартира
 			printf("Введите название города - ");
 			scanf_s("%s", ptr[i].addr.b.city, MAX + 1);
-			while (strlen(ptr[i].addr.b.city) == 0)               // проверка на пустую строку
-			{
-				printf("Ошибка! Название города не может быть пустым. Введите название города: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.b.city, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.b.city);             // проверка на пустую строку
 
 			printf("Введите название улицы - ");
 			scanf_s("%s", ptr[i].addr.b.street, MAX + 1);
-			while (strlen(ptr[i].addr.b.street) == 0)              // проверка на пустую строку
-			{
-				printf("Ошибка! Название улицы не может быть пустым. Введите название улицы: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.b.street, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.b.street);           // проверка на пустую строку
 
 			printf("Введите номер дома - ");
 			scanf_s("%s", ptr[i].addr.b.house, MAX + 1);
-			while (strlen(ptr[i].addr.b.house) == 0)               // проверка на пустую строку
-			{
-				printf("Ошибка! Номер дома не может быть пустым. Введите номер дома: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.b.house, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.b.house);            // проверка на пустую строку
 
 			printf("Введите номер квартиры - ");
-			scanf_s("%d", &ptr[i].addr.b.apartment);
-			while (ptr[i].addr.b.apartment <= 0)                    // проверка на положительное число
-			{
-				printf("Ошибка! Введите положительный номер квартиры: ");
-				rewind(stdin);
-				scanf_s("%d", &ptr[i].addr.b.apartment);
-			}
+			check_num(&ptr[i].addr.b.apartment);                 // ввод и проверка номера квартиры
 			ptr[i].output_value = &output2;                      // присваивание функции вывода для типа 2
 			break;
 
 		case 3:                                                  // область, район, город, улица, дом, квартира
 			printf("Введите название области - ");
 			scanf_s("%s", ptr[i].addr.c.oblast, MAX + 1);
-			while (strlen(ptr[i].addr.c.oblast) == 0)              // проверка на пустую строку
-			{
-				printf("Ошибка! Название области не может быть пустым. Введите название области: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.c.oblast, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.c.oblast);           // проверка на пустую строку
 
 			printf("Введите название района - ");
 			scanf_s("%s", ptr[i].addr.c.rayon, MAX + 1);
-			while (strlen(ptr[i].addr.c.rayon) == 0)                // проверка на пустую строку
-			{
-				printf("Ошибка! Название района не может быть пустым. Введите название района: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.c.rayon, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.c.rayon);            // проверка на пустую строку
 
 			printf("Введите название города - ");
 			scanf_s("%s", ptr[i].addr.c.city, MAX + 1);
-			while (strlen(ptr[i].addr.c.city) == 0)                 // проверка на пустую строку
-			{
-				printf("Ошибка! Название города не может быть пустым. Введите название города: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.c.city, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.c.city);             // проверка на пустую строку
 
 			printf("Введите название улицы - ");
 			scanf_s("%s", ptr[i].addr.c.street, MAX + 1);
-			while (strlen(ptr[i].addr.c.street) == 0)                // проверка на пустую строку
-			{
-				printf("Ошибка! Название улицы не может быть пустым. Введите название улицы: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.c.street, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.c.street);           // проверка на пустую строку
 
 			printf("Введите номер дома - ");
 			scanf_s("%s", ptr[i].addr.c.house, MAX + 1);
-			while (strlen(ptr[i].addr.c.house) == 0)                  // проверка на пустую строку
-			{
-				printf("Ошибка! Номер дома не может быть пустым. Введите номер дома: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.c.house, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.c.house);            // проверка на пустую строку
 
 			printf("Введите номер квартиры - ");
-			scanf_s("%d", &ptr[i].addr.c.apartment);
-			while (ptr[i].addr.c.apartment <= 0)                       // проверка на положительное число
-			{
-				printf("Ошибка! Введите положительный номер квартиры: ");
-				rewind(stdin);
-				scanf_s("%d", &ptr[i].addr.c.apartment);
-			}
+			check_num(&ptr[i].addr.c.apartment);                 // ввод и проверка номера квартиры
 			ptr[i].output_value = &output3;                      // присваивание функции вывода для типа 3
 			break;
 
 		case 4:                                                  // область, район, деревня, дом
 			printf("Введите название области - ");
 			scanf_s("%s", ptr[i].addr.d.oblast, MAX + 1);
-			while (strlen(ptr[i].addr.d.oblast) == 0)              // проверка на пустую строку
-			{
-				printf("Ошибка! Название области не может быть пустым. Введите название области: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.d.oblast, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.d.oblast);           // проверка на пустую строку
 
 			printf("Введите название района - ");
 			scanf_s("%s", ptr[i].addr.d.rayon, MAX + 1);
-			while (strlen(ptr[i].addr.d.rayon) == 0)                // проверка на пустую строку
-			{
-				printf("Ошибка! Название района не может быть пустым. Введите название района: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.d.rayon, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.d.rayon);            // проверка на пустую строку
 
 			printf("Введите название деревни - ");
 			scanf_s("%s", ptr[i].addr.d.village, MAX + 1);
-			while (strlen(ptr[i].addr.d.village) == 0)               // проверка на пустую строку
-			{
-				printf("Ошибка! Название деревни не может быть пустым. Введите название деревни: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.d.village, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.d.village);          // проверка на пустую строку
 
 			printf("Введите номер дома - ");
 			scanf_s("%s", ptr[i].addr.d.house, MAX + 1);
-			while (strlen(ptr[i].addr.d.house) == 0)                  // проверка на пустую строку
-			{
-				printf("Ошибка! Номер дома не может быть пустым. Введите номер дома: ");
-				rewind(stdin);
-				scanf_s("%s", ptr[i].addr.d.house, MAX + 1);
-			}
+			check_for_empty_str(ptr[i].addr.d.house);            // проверка на пустую строку
 			ptr[i].output_value = &output4;                      // присваивание функции вывода для типа 4
 			break;
 		}
-
 	}
 }
 
@@ -209,11 +124,8 @@ void choose_sort(student** filt, int amount, student* ptr)       // функция выбо
 	int var;
 	printf("\n\nВыберите вариант для выбора студентов - ");
 	var = input_num();                                           // ввод номера варианта
-	while (var < 1 || var > 9)                                     // проверка выбора
-	{
-		printf("Ошибка! Введите число от 1 до 9: ");
-		var = input_num();
-	}
+	check_diap(&var, MIN_VAR, MAX_VAR);                          // проверка диапазона
+
 	switch (var)
 	{
 	case 1:
@@ -222,8 +134,8 @@ void choose_sort(student** filt, int amount, student* ptr)       // функция выбо
 
 	case 2:
 		char letter;
-		printf("Введите первую фамилии студента для фильтра - ");
-		rewind(stdin);                                           // очистка буфера ввода
+		printf("Введите первую букву фамилии студента для фильтра - ");
+		clear_buffer();                                          // очистка буфера ввода
 		scanf_s("%c", &letter, 1);                               // ввод буквы
 		filt_by_firstlet(filt, letter);                          // фильтр по первой букве фамилии
 		break;
@@ -231,40 +143,42 @@ void choose_sort(student** filt, int amount, student* ptr)       // функция выбо
 	case 3:
 		int cur_kurs;
 		printf("Введите номер курса для фильтра - ");
-		rewind(stdin);
+		clear_buffer();                                          // очистка буфера ввода
 		scanf_s("%d", &cur_kurs);                                // ввод номера курса
+		check_diap(&cur_kurs, MIN_KURS, MAX_KURS);               // проверка диапазона
 		filt_by_kurs(filt, cur_kurs);                            // фильтр по курсу
 		break;
 
 	case 4:
 		char spec[MAX + 1];
 		printf("Введите специальность для фильтра - ");
-		rewind(stdin);
-		scanf_s("%s", spec, MAX + 1);                              // ввод специальности
+		clear_buffer();                                          // очистка буфера ввода
+		scanf_s("%s", spec, MAX + 1);                            // ввод специальности
+		check_for_empty_str(spec);                               // проверка на пустую строку
 		filt_by_spec(filt, spec);                                // фильтр по специальности
 		break;
 
 	case 5:
-		filt_by_address_type(filt, MINSK);                                  // фильтр по Минску
+		filt_by_address_type(filt, MINSK);                       // фильтр по Минску
 		break;
 
 	case 6:
-		filt_by_address_type(filt, OBL_CENTR);                                  // фильтр по областным центрам
+		filt_by_address_type(filt, OBL_CENTR);                   // фильтр по областным центрам
 		break;
 
 	case 7:
-		filt_by_address_type(filt, OBL);                                  // фильтр по областям
+		filt_by_address_type(filt, OBL);                         // фильтр по областям
 		break;
 
 	case 8:
-		filt_by_address_type(filt, VILLAGE);                                  // фильтр по деревням
+		filt_by_address_type(filt, VILLAGE);                     // фильтр по деревням
 		break;
 
 	case 9:
 		clear_filt(filt, amount, ptr);                           // очистка фильтра
 		break;
 	}
-	if_filt_free(filt);
+
 }
 
 student* create_ptr(int amount)                                  // функция создания массива структур
@@ -280,32 +194,32 @@ student* create_ptr(int amount)                                  // функция созд
 int input_num()                                                  // функция для ввода количества
 {
 	int num;
-
-	while (scanf_s("%d", &num) != 1 || num <= 0)                 // проверка корректности ввода
-	{
-		printf("Ошибка - введите положительное целое число: ");
-		rewind(stdin);                                           // очистка буфера при ошибке
-	}
+	check_num(&num);                                             // ввод и проверка числа
 	return num;                                                  // возврат введенного числа
 }
 
-void output(student** filt)                                      // функция вывода отфильтрованных данных
+void output(student** filt)                                      // функция вывода отфильтрованных данных в виде таблицы
 {
+	printf("\n|  N | Имя            | Фамилия        | Возр | Специальность   | Курс | Адрес");
+
 	for (int i = 0; filt[i] != NULL; i++)                        // цикл пока не встретится NULL
 	{
-		printf("\nИмя студента - %s", filt[i]->name);
-		printf("\nФамилия студента - %s", filt[i]->surname);
-		printf("\nВозраст студента - %d", filt[i]->age);
-		printf("\nСпециальность студента - %s", filt[i]->spec);
-		printf("\nКурс обучения - %d", filt[i]->kurs);
+		printf("\n| %2d | %-14s | %-14s | %4d | %-15s | %4d | ",
+			i + 1,
+			filt[i]->name,
+			filt[i]->surname,
+			filt[i]->age,
+			filt[i]->spec,
+			filt[i]->kurs);
+
 		filt[i]->output_value(filt[i]);                          // вызов функции вывода адреса через указатель
-		printf("\n");
 	}
+
 }
 
 void sort_var()                                                  // функция вывода меню сортировки
 {
-	printf("\nВарианты для выбора сортировки студентов: ");
+	printf("\n                     МЕНЮ ВЫБОРА СОРТИРОВКИ СТУДЕНТОВ                       \n");
 	printf("\n1.Вывести всех совершеннолетних студентов");
 	printf("\n2.Вывод студентов с фамилией, начинающейся с буквы(ввести букву)");
 	printf("\n3.Вывести студентов n-ого курса(ввести курс)");
@@ -315,7 +229,6 @@ void sort_var()                                                  // функция выво
 	printf("\n7.Вывести студентов, проживающих в областях");
 	printf("\n8.Вывести студентов, проживающих в деревнях");
 	printf("\n9.Очистить фильтр");
-
 }
 
 student** create_arr_ptr(int amount, student* ptr)               // функция создания массива указателей
@@ -389,12 +302,12 @@ void filt_by_spec(student** filt, char* spec)                    // фильтр по сп
 	filt[temp] = NULL;
 }
 
-void filt_by_address_type(student** filt, int type)                  // фильтр по месту проживания
+void filt_by_address_type(student** filt, int type)              // фильтр по месту проживания
 {
 	int temp = 0;
 	for (int i = 0; filt[i] != NULL; i++)
 	{
-		if ((*filt[i]).address_type == type)                        // проверка типа адреса
+		if ((*filt[i]).address_type == type)                     // проверка типа адреса
 		{
 			filt[temp] = filt[i];
 			temp++;
@@ -403,7 +316,6 @@ void filt_by_address_type(student** filt, int type)                  // фильтр п
 	filt[temp] = NULL;
 }
 
-
 void clear_filt(student** filt, int amount, student* ptr)        // очистка фильтра (восстановление списка)
 {
 	for (int i = 0; i < amount; i++)                             // восстановление всех указателей
@@ -411,89 +323,102 @@ void clear_filt(student** filt, int amount, student* ptr)        // очистка филь
 		filt[i] = &ptr[i];
 	}
 	filt[amount] = NULL;                                         // установка конца массива
-
 }
 
 void output1(student* ptr)                                       // функция вывода адреса типа 1 (Минск)
 {
-	printf("\nНазвание города - Минск");
-	printf("\nНазвание улицы - %s", ptr->addr.a.street);
-	printf("\nНомер дома - %s", ptr->addr.a.house);
-	printf("\nНомер квартиры - %d", ptr->addr.a.apartment);
+	printf("Минск, ул.%s, д.%s, кв.%d",
+		ptr->addr.a.street, ptr->addr.a.house, ptr->addr.a.apartment);
 }
 
 void output2(student* ptr)                                       // функция вывода адреса типа 2 (областной центр)
 {
-	printf("\nНазвание города - %s", ptr->addr.b.city);
-	printf("\nНазвание улицы - %s", ptr->addr.b.street);
-	printf("\nНомер дома - %s", ptr->addr.b.house);
-	printf("\nНомер квартиры - %d", ptr->addr.b.apartment);
+	printf("%s, ул.%s, д.%s, кв.%d",
+		ptr->addr.b.city, ptr->addr.b.street,
+		ptr->addr.b.house, ptr->addr.b.apartment);
 }
 
 void output3(student* ptr)                                       // функция вывода адреса типа 3 (область, район, город)
 {
-	printf("\nНазвание области - %s", ptr->addr.c.oblast);
-	printf("\nНазвание района - %s", ptr->addr.c.rayon);
-	printf("\nНазвание города - %s", ptr->addr.c.city);
-	printf("\nНазвание улицы - %s", ptr->addr.c.street);
-	printf("\nНомер дома - %s", ptr->addr.c.house);
-	printf("\nНомер квартиры - %d", ptr->addr.c.apartment);
+	printf("%s обл., %s р-н, %s, ул.%s, д.%s, кв.%d",
+		ptr->addr.c.oblast, ptr->addr.c.rayon, ptr->addr.c.city,
+		ptr->addr.c.street, ptr->addr.c.house, ptr->addr.c.apartment);
 }
 
 void output4(student* ptr)                                       // функция вывода адреса типа 4 (деревня)
 {
-	printf("\nНазвание области - %s", ptr->addr.d.oblast);
-	printf("\nНазвание района - %s", ptr->addr.d.rayon);
-	printf("\nНазвание деревни - %s", ptr->addr.d.village);
-	printf("\nНомер дома - %s", ptr->addr.d.house);
+	printf("%s обл., %s р-н, д.%s, д.%s",
+		ptr->addr.d.oblast, ptr->addr.d.rayon,
+		ptr->addr.d.village, ptr->addr.d.house);
 }
-void if_filt_free(student** filt)                              // если нет подходящих студентов 
+
+void if_filt_free(student** filt)                                // проверка наличия студентов после фильтрации
 {
-	if (filt[0] == NULL)
+	if (filt[0] == NULL)                                         // если первый элемент NULL - студентов нет
 	{
 		printf("\nПодходящих студентов не найдено! Очистите фильтр для дальнейшей выборки!");
 	}
-	else 
+	else
 	{
-		output(filt);                                         // вывод отфильтрованных данных
+		output(filt);                                            // вывод отфильтрованных данных
 	}
 }
-void input_stud_info(student* ptr, int i)
+
+void input_stud_info(student* ptr, int i)                        // ввод основной информации о студенте
 {
 	printf("\nЗаполните информацию о %d студенте:", i + 1);
 	printf("\nВведите имя студента - ");
-	scanf_s("%s", ptr[i].name, MAX + 1);                       // ввод имени с ограничением длины
-	while (strlen(ptr[i].name) == 0)                            // проверка на пустую строку
-	{
-		printf("Ошибка! Имя не может быть пустым. Введите имя: ");
-		rewind(stdin);
-		scanf_s("%s", ptr[i].name, MAX + 1);
-	}
+	scanf_s("%s", ptr[i].name, MAX + 1);                         // ввод имени 
+	check_for_empty_str(ptr[i].name);                            // проверка на пустую строку
 
 	printf("Введите фамилию студента - ");
-	scanf_s("%s", ptr[i].surname, MAX + 1);                  // ввод фамилии
-	while (strlen(ptr[i].surname) == 0)                      // проверка на пустую строку фамилии
-	{
-		printf("Ошибка! Фамилия не может быть пустой. Введите фамилию: ");
-		rewind(stdin);
-		scanf_s("%s", ptr[i].surname, MAX + 1);
-	}
+	scanf_s("%s", ptr[i].surname, MAX + 1);                      // ввод фамилии
+	check_for_empty_str(ptr[i].surname);                         // проверка на пустую строку
+
 	printf("Введите возраст студента - ");
-	scanf_s("%d", &ptr[i].age);                              // ввод возраста
-	while (ptr[i].age < 16 || ptr[i].age > 100)              // проверка возраста
-	{
-		printf("Ошибка! Введите корректный возраст (16-100): ");
-		rewind(stdin);
-		scanf_s("%d", &ptr[i].age);
-	}
+	scanf_s("%d", &ptr[i].age);                                  // ввод возраста
+	check_diap(&ptr[i].age, MIN_AGE, MAX_AGE);                   // проверка диапазона
+
 	printf("Введите специальность студента - ");
-	scanf_s("%s", ptr[i].spec, MAX + 1);                     // ввод специальности
+	scanf_s("%s", ptr[i].spec, MAX + 1);                         // ввод специальности
+	check_for_empty_str(ptr[i].spec);                            // проверка на пустую строку
+
 	printf("Введите курс студента - ");
-	scanf_s("%d", &ptr[i].kurs);                             // ввод курса
-	while (ptr[i].kurs < 1 || ptr[i].kurs > 5)                 // проверка курса
+	scanf_s("%d", &ptr[i].kurs);                                 // ввод курса
+	check_diap(&ptr[i].kurs, MIN_KURS, MAX_KURS);                // проверка диапазона
+}
+
+void check_for_empty_str(char* str)                              // проверка строки на пустоту
+{
+	while (strlen(str) == 0)                                     // пока строка пустая
 	{
-		printf("Ошибка! Введите номер курса (1-5): ");
-		rewind(stdin);
-		scanf_s("%d", &ptr[i].kurs);
+		printf("Ошибка! Строка должна содержать от 1 до %d символов. Введите строку: ", MAX);
+		clear_buffer();                                          // очистка буфера ввода
+		scanf_s("%s", str, MAX + 1);                             // повторный ввод
 	}
+}
+
+void check_diap(int* n, int min, int max)                        // проверка числа на диапазон
+{
+	while (*n < min || *n > max)                                 // пока число вне диапазона
+	{
+		printf("Ошибка! Значение должно находиться в диапазоне от %d до %d. Введите подходящее число - ", min, max);
+		clear_buffer();                                          // очистка буфера ввода
+		scanf_s("%d", n);                                        // повторный ввод
+	}
+}
+
+void check_num(int* num)                                         // проверка на положительное число
+{
+	while (scanf_s("%d", num) != 1 || *num <= 0)                 // пока ввод некорректен
+	{
+		printf("Ошибка - введите целое, положительное целое число: ");
+		clear_buffer();                                          // очистка буфера ввода
+	}
+}
+
+void clear_buffer()                                              // очистка буфера ввода
+{
+	int c;
+	while ((c = getchar()) != '\n' && c != EOF);                 // читаем и отбрасываем символы до конца строки
 }

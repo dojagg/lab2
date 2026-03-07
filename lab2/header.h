@@ -63,3 +63,7 @@ void filt_by_address_type(student** filt, int type);             // фильтр по ме
 void clear_filt(student** filt, int amount, student* ptr);      // очистка фильтра (восстановление списка)
 void if_filt_free(student** filt);                               // если нет подходящих студентов
 void input_stud_info(student* ptr, int i);                       // ввод общей информации о студенте
+void check_for_empty_str(char* str);
+void check_diap(int *n, int min, int max);
+void check_num(int *num);
+void clear_buffer();
